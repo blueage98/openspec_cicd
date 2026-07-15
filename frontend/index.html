@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>업무 관리</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <header class="bg-white border-b border-gray-200 px-6 py-4">
+    <h1 class="text-xl font-bold text-gray-800">업무 관리</h1>
+  </header>
+
+  <main class="p-6">
+    <p class="text-gray-500">할 일 목록 영역</p>
+  </main>
+
+  <!-- 챗봇 위젯: 우측 하단 토글 버튼 -->
+  <button id="chatToggleBtn"
+    class="fixed bottom-6 right-6 bg-blue-600 hover:bg-blue-700 text-white rounded-full w-14 h-14 shadow-lg flex items-center justify-center text-2xl">
+    💬
+  </button>
+
+  <!-- 챗봇 윈도우 -->
+  <div id="chatWindow"
+    class="hidden fixed bottom-24 right-6 w-80 h-96 bg-white rounded-lg shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
+    <div class="bg-blue-600 text-white px-4 py-3 flex items-center justify-between">
+      <span class="font-semibold">챗봇</span>
+      <button id="chatCloseBtn" class="text-white hover:text-gray-200">✕</button>
+    </div>
+
+    <div id="chatMessages" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm">
+      <div class="bg-gray-100 text-gray-800 rounded-lg px-3 py-2 max-w-[80%]">
+        안녕하세요! 무엇을 도와드릴까요?
+      </div>
+    </div>
+
+    <form id="chatForm" class="border-t border-gray-200 p-2 flex gap-2">
+      <input id="chatInput" type="text" placeholder="메시지를 입력하세요..."
+        class="flex-1 border border-gray-300 rounded-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      <button type="submit"
+        class="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 h-10 flex items-center justify-center">
+        ➤
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // 챗봇 창 토글
+    const chatToggleBtn = document.getElementById('chatToggleBtn');
+    const chatWindow = document.getElementById('chatWindow');
+    const chatCloseBtn = document.getElementById('chatCloseBtn');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatMessages = document.getElementById('chatMessages');
+
+    chatToggleBtn.addEventListener('click', () => {
+      chatWindow.classList.toggle('hidden');
+    });
+
+    chatCloseBtn.addEventListener('click', () => {
+      chatWindow.classList.add('hidden');
+    });
+
+    // 메시지 전송 처리 (백엔드 /api/ 연동은 추후 구현)
+    chatForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const userText = chatInput.value.trim();
+      if (!userText) return;
+
+      appendMessage(userText, 'user');
+      chatInput.value = '';
+    });
+
+    function appendMessage(text, sender) {
+      const bubble = document.createElement('div');
+      bubble.textContent = text;
+      bubble.className = sender === 'user'
+        ? 'bg-blue-600 text-white rounded-lg px-3 py-2 max-w-[80%] ml-auto'
+        : 'bg-gray-100 text-gray-800 rounded-lg px-3 py-2 max-w-[80%]';
+      chatMessages.appendChild(bubble);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+  </script>
+
+</body>
+</html>
