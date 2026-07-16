@@ -22,10 +22,10 @@ async function loadTasks() {
 
 function taskCardHTML(task) {
   return `
-    <div class="task-card bg-white border border-slate-200 rounded-md p-3 mb-2 shadow-sm cursor-pointer"
+    <div class="task-card bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 mb-2 shadow-sm dark:shadow-none dark:ring-1 dark:ring-white/5 cursor-pointer transition-colors hover:border-indigo-300 dark:hover:border-indigo-500"
          draggable="true" data-task-id="${task.id}">
-      <p class="text-sm text-slate-800">${escapeHtml(task.title)}</p>
-      <p class="text-xs text-slate-400 mt-1">#${task.id} · ${assigneeLabel(task)}</p>
+      <p class="text-sm text-slate-800 dark:text-slate-100">${escapeHtml(task.title)}</p>
+      <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">#${task.id} · ${assigneeLabel(task)}</p>
     </div>`;
 }
 
@@ -46,17 +46,17 @@ function renderDesktopBoard() {
   STATUSES.forEach((status) => {
     const tasksInCol = state.tasks.filter((t) => t.status === status);
     const col = document.createElement("div");
-    col.className = "flex-1 min-w-[240px] bg-slate-100 rounded-lg p-3 flex flex-col";
+    col.className = "flex-1 min-w-[240px] bg-slate-100 dark:bg-slate-800/60 rounded-lg p-3 flex flex-col transition-colors";
     col.dataset.status = status;
     col.innerHTML = `
       <div class="flex justify-between items-center mb-2">
-        <span class="font-medium text-sm text-slate-700">${STATUS_LABELS[status]} · ${tasksInCol.length}</span>
-        ${status === "TODO" ? '<button id="inline-add-btn" class="text-indigo-600 text-lg leading-none">+</button>' : ""}
+        <span class="font-medium text-sm text-slate-700 dark:text-slate-300">${STATUS_LABELS[status]} · ${tasksInCol.length}</span>
+        ${status === "TODO" ? '<button id="inline-add-btn" class="text-indigo-600 dark:text-indigo-400 text-lg leading-none">+</button>' : ""}
       </div>
-      <div class="task-column flex-1 overflow-y-auto" data-status="${status}">
+      <div class="task-column flex-1 overflow-y-auto rounded-md transition-colors" data-status="${status}">
         ${
           tasksInCol.length === 0
-            ? `<div class="text-center text-slate-400 text-sm py-8">📋<br/>카드 없음${status !== "TODO" ? "<br/>드래그로 이동" : ""}</div>`
+            ? `<div class="text-center text-slate-400 dark:text-slate-500 text-sm py-8">📋<br/>카드 없음${status !== "TODO" ? "<br/>드래그로 이동" : ""}</div>`
             : tasksInCol.map(taskCardHTML).join("")
         }
       </div>`;
@@ -69,9 +69,17 @@ function renderDesktopBoard() {
       });
     });
 
-    col.addEventListener("dragover", (e) => e.preventDefault());
+    const taskColumn = col.querySelector(".task-column");
+    col.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      taskColumn.classList.add("ring-2", "ring-indigo-400", "dark:ring-indigo-500");
+    });
+    col.addEventListener("dragleave", () => {
+      taskColumn.classList.remove("ring-2", "ring-indigo-400", "dark:ring-indigo-500");
+    });
     col.addEventListener("drop", async (e) => {
       e.preventDefault();
+      taskColumn.classList.remove("ring-2", "ring-indigo-400", "dark:ring-indigo-500");
       const taskId = Number(e.dataTransfer.getData("text/plain"));
       await api(`/tasks/${taskId}/status`, { method: "PATCH", body: { status } });
       await loadTasks();
@@ -85,15 +93,15 @@ function renderDesktopBoard() {
 function showInlineCreateForm() {
   const todoCol = document.querySelector('.task-column[data-status="TODO"]');
   const form = document.createElement("div");
-  form.className = "bg-white border border-indigo-300 rounded-md p-2 mb-2";
+  form.className = "bg-white dark:bg-slate-800 border border-indigo-300 dark:border-indigo-500 rounded-lg p-2 mb-2 transition-colors";
   form.innerHTML = `
-    <input class="inline-title w-full text-sm border-b border-slate-200 mb-1 focus:outline-none" placeholder="제목" />
+    <input class="inline-title w-full text-sm bg-transparent text-slate-800 dark:text-slate-100 border-b border-slate-200 dark:border-slate-600 mb-1 focus:outline-none" placeholder="제목" />
     <div class="flex justify-between items-center">
-      <select class="inline-assignee text-xs border-none">
+      <select class="inline-assignee text-xs bg-transparent text-slate-700 dark:text-slate-300 border-none">
         <option value="">담당자: 없음</option>
         ${state.members.map((m) => `<option value="${m.id}">${m.id === state.user.id ? "@me" : escapeHtml(m.email)}</option>`).join("")}
       </select>
-      <span class="text-xs text-slate-400">Enter: 저장 · Esc: 취소</span>
+      <span class="text-xs text-slate-400 dark:text-slate-500">Enter: 저장 · Esc: 취소</span>
     </div>`;
   todoCol.prepend(form);
   const input = form.querySelector(".inline-title");
@@ -118,14 +126,14 @@ function renderMobileBoard() {
   const status = STATUSES[mobileColumnIndex];
   const indicator = document.getElementById("mobile-column-indicator");
   indicator.innerHTML = STATUSES.map(
-    (s, i) => `<span class="${i === mobileColumnIndex ? "text-indigo-600 font-medium" : ""}">${s}</span>`
+    (s, i) => `<span class="${i === mobileColumnIndex ? "text-indigo-600 dark:text-indigo-400 font-medium" : ""}">${s}</span>`
   ).join(" · ");
 
   const tasksInCol = state.tasks.filter((t) => t.status === status);
   const content = document.getElementById("mobile-column-content");
   content.innerHTML =
     tasksInCol.length === 0
-      ? '<div class="text-center text-slate-400 text-sm py-8">📋<br/>카드 없음</div>'
+      ? '<div class="text-center text-slate-400 dark:text-slate-500 text-sm py-8">📋<br/>카드 없음</div>'
       : tasksInCol.map(taskCardHTML).join("");
 
   content.querySelectorAll(".task-card").forEach((el) => {
@@ -193,8 +201,11 @@ document.querySelectorAll(".filter-btn").forEach((btn) => {
     currentFilter = btn.dataset.filter;
     document.querySelectorAll(".filter-btn").forEach((b) => {
       b.classList.toggle("bg-indigo-100", b === btn);
+      b.classList.toggle("dark:bg-indigo-500/20", b === btn);
       b.classList.toggle("text-indigo-700", b === btn);
+      b.classList.toggle("dark:text-indigo-300", b === btn);
       b.classList.toggle("text-slate-600", b !== btn);
+      b.classList.toggle("dark:text-slate-400", b !== btn);
     });
     loadTasks();
   });
@@ -212,8 +223,10 @@ function openTaskModal(taskId) {
 
   const statusButtons = document.getElementById("modal-status-buttons");
   statusButtons.innerHTML = STATUSES.map(
-    (s) => `<button data-status="${s}" class="modal-status-btn px-3 py-1 rounded-md text-sm ${
-      s === task.status ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600"
+    (s) => `<button data-status="${s}" class="modal-status-btn px-3 py-1 rounded-lg text-sm transition-colors ${
+      s === task.status
+        ? "bg-indigo-600 dark:bg-indigo-500 text-white"
+        : "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
     }">${s}</button>`
   ).join("");
   statusButtons.querySelectorAll(".modal-status-btn").forEach((btn) => {

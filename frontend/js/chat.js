@@ -11,12 +11,12 @@ function chatMessageHTML(msg) {
   const time = new Date(msg.created_at).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
   return `
     <div class="chat-message group" data-message-id="${msg.id}">
-      <p class="text-xs text-slate-400">${escapeHtml(msg.user_email.split("@")[0])} · ${time}</p>
+      <p class="text-xs text-slate-400 dark:text-slate-500">${escapeHtml(msg.user_email.split("@")[0])} · ${time}</p>
       <div class="flex items-center gap-2">
-        <p class="text-sm text-slate-800">${escapeHtml(msg.content)}</p>
+        <p class="text-sm text-slate-800 dark:text-slate-100">${escapeHtml(msg.content)}</p>
         ${
           isMine
-            ? `<button class="chat-delete-btn opacity-0 group-hover:opacity-100 text-xs text-red-500" data-message-id="${msg.id}">🗑</button>`
+            ? `<button class="chat-delete-btn opacity-0 group-hover:opacity-100 text-xs text-red-500 dark:text-red-400" data-message-id="${msg.id}">🗑</button>`
             : ""
         }
       </div>
@@ -27,7 +27,7 @@ function renderChat() {
   const container = document.getElementById("chat-messages");
   if (chatMessages.length === 0) {
     container.innerHTML = `
-      <div class="flex flex-col items-center justify-center h-full text-center text-slate-400">
+      <div class="flex flex-col items-center justify-center h-full text-center text-slate-400 dark:text-slate-500">
         <div class="text-3xl mb-2">💬</div>
         <p>아직 대화가 없습니다</p>
         <p class="text-sm">첫 메시지를 보내 팀원과 대화를 시작하세요</p>
@@ -93,6 +93,7 @@ chatInput.addEventListener("input", () => {
   const len = chatInput.value.length;
   chatCharCount.textContent = `${len} / 1000${len > 1000 ? " " + (len - 1000) + "자 초과" : ""}`;
   chatCharCount.classList.toggle("text-red-600", len > 1000);
+  chatCharCount.classList.toggle("dark:text-red-400", len > 1000);
   document.getElementById("chat-send-btn").disabled = len === 0 || len > 1000;
 });
 
@@ -120,7 +121,7 @@ document.getElementById("chat-send-btn").addEventListener("click", async () => {
   } catch (err) {
     if (err.code === "TOO_LONG") {
       chatCharCount.textContent = `⚠ ${err.message}`;
-      chatCharCount.classList.add("text-red-600");
+      chatCharCount.classList.add("text-red-600", "dark:text-red-400");
     }
   }
 });

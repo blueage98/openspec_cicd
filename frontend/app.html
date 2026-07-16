@@ -4,43 +4,63 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>TaskFlow</title>
+<script>
+  (function () {
+    var stored = localStorage.getItem("theme");
+    var isDark = stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (isDark) document.documentElement.classList.add("dark");
+  })();
+</script>
 <script src="/vendor/tailwind.js"></script>
+<script>
+  tailwind.config = { darkMode: "class" };
+</script>
 </head>
-<body class="bg-slate-50 min-h-screen flex flex-col">
+<body class="bg-slate-50 dark:bg-slate-900 min-h-screen flex flex-col transition-colors duration-200">
 
   <!-- Desktop / tablet header (>= 768px) -->
-  <header class="hidden md:flex bg-white border-b px-4 py-3 items-center justify-between">
+  <header class="hidden md:flex bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 items-center justify-between transition-colors duration-200">
     <div class="flex items-center gap-6">
-      <span class="font-bold text-slate-800">TaskFlow</span>
-      <span id="team-name" class="text-slate-500 text-sm"></span>
+      <span class="font-bold text-slate-800 dark:text-slate-100">TaskFlow</span>
+      <span id="team-name" class="text-slate-500 dark:text-slate-400 text-sm"></span>
       <nav class="flex gap-4 text-sm">
-        <button data-tab="kanban" class="tab-btn font-medium text-indigo-600">칸반</button>
-        <button data-tab="chat" class="tab-btn text-slate-500">채팅</button>
-        <button data-tab="members" class="tab-btn text-slate-500">멤버</button>
+        <button data-tab="kanban" class="tab-btn font-medium text-indigo-600 dark:text-indigo-400 transition-colors">칸반</button>
+        <button data-tab="chat" class="tab-btn text-slate-500 dark:text-slate-400 transition-colors">채팅</button>
+        <button data-tab="members" class="tab-btn text-slate-500 dark:text-slate-400 transition-colors">멤버</button>
       </nav>
     </div>
-    <div class="flex items-center gap-3 text-sm text-slate-600">
+    <div class="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
       <span id="user-email-desktop"></span>
-      <button id="logout-btn-desktop" class="text-indigo-600 hover:underline">로그아웃</button>
+      <button id="logout-btn-desktop" class="text-indigo-600 dark:text-indigo-400 hover:underline">로그아웃</button>
+      <button data-theme-toggle type="button" aria-label="테마 전환"
+              class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors">
+        <span data-theme-icon>🌙</span>
+      </button>
     </div>
   </header>
 
   <!-- Mobile header (< 768px) -->
-  <header class="flex md:hidden bg-white border-b px-4 py-3 items-center justify-between relative">
-    <button id="hamburger-btn" class="text-xl">☰</button>
-    <span id="team-name-mobile" class="font-semibold text-slate-800"></span>
+  <header class="flex md:hidden bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 items-center justify-between relative transition-colors duration-200">
+    <button id="hamburger-btn" class="text-xl text-slate-700 dark:text-slate-200">☰</button>
+    <span id="team-name-mobile" class="font-semibold text-slate-800 dark:text-slate-100"></span>
     <span class="w-6"></span>
 
-    <div id="mobile-menu" class="hidden absolute top-full left-0 w-64 bg-white border-r border-b shadow-lg z-20">
-      <div class="p-4 border-b">
-        <p id="user-email-mobile" class="font-medium text-slate-800"></p>
-        <p id="team-role-mobile" class="text-xs text-slate-500"></p>
+    <div id="mobile-menu" class="hidden absolute top-full left-0 w-64 bg-white dark:bg-slate-800 border-r border-b border-slate-200 dark:border-slate-700 shadow-lg z-20 transition-colors duration-200">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <div>
+          <p id="user-email-mobile" class="font-medium text-slate-800 dark:text-slate-100"></p>
+          <p id="team-role-mobile" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <button data-theme-toggle type="button" aria-label="테마 전환"
+                class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors">
+          <span data-theme-icon>🌙</span>
+        </button>
       </div>
       <nav class="flex flex-col text-sm">
-        <button data-tab="kanban" class="tab-btn-mobile text-left px-4 py-3 hover:bg-slate-50">📋 칸반</button>
-        <button data-tab="chat" class="tab-btn-mobile text-left px-4 py-3 hover:bg-slate-50">💬 채팅</button>
-        <button data-tab="members" class="tab-btn-mobile text-left px-4 py-3 hover:bg-slate-50">👥 팀 멤버</button>
-        <button id="logout-btn-mobile" class="text-left px-4 py-3 hover:bg-slate-50 text-red-600">🚪 로그아웃</button>
+        <button data-tab="kanban" class="tab-btn-mobile text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">📋 칸반</button>
+        <button data-tab="chat" class="tab-btn-mobile text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">💬 채팅</button>
+        <button data-tab="members" class="tab-btn-mobile text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">👥 팀 멤버</button>
+        <button id="logout-btn-mobile" class="text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700 text-red-600 dark:text-red-400 transition-colors">🚪 로그아웃</button>
       </nav>
     </div>
   </header>
@@ -48,22 +68,22 @@
   <!-- 403 forbidden overlay (shown if current user has no team_id or team mismatch) -->
   <div id="forbidden-view" class="hidden flex-1 flex flex-col items-center justify-center text-center px-6">
     <div class="text-5xl mb-4">🚫</div>
-    <h2 class="text-lg font-bold text-slate-800 mb-1">403</h2>
-    <p class="text-slate-600 mb-1">이 팀에 접근할 권한이 없습니다</p>
-    <p class="text-slate-500 text-sm mb-4">당신은 이 팀의 멤버가 아닙니다. 초대코드를 받았다면 팀 선택 화면에서 입력하세요.</p>
-    <a href="/team-select.html" class="text-indigo-600 hover:underline">내 팀으로 돌아가기</a>
+    <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-1">403</h2>
+    <p class="text-slate-600 dark:text-slate-400 mb-1">이 팀에 접근할 권한이 없습니다</p>
+    <p class="text-slate-500 dark:text-slate-500 text-sm mb-4">당신은 이 팀의 멤버가 아닙니다. 초대코드를 받았다면 팀 선택 화면에서 입력하세요.</p>
+    <a href="/team-select.html" class="text-indigo-600 dark:text-indigo-400 hover:underline">내 팀으로 돌아가기</a>
   </div>
 
   <main id="main-content" class="flex-1 flex overflow-hidden">
     <!-- Kanban view -->
     <section id="kanban-view" class="flex-1 flex flex-col overflow-hidden">
-      <div class="px-4 py-3 flex items-center gap-3 border-b bg-white text-sm">
+      <div class="px-4 py-3 flex items-center gap-3 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm transition-colors duration-200">
         <div class="flex gap-1">
-          <button data-filter="" class="filter-btn px-3 py-1 rounded-md bg-indigo-100 text-indigo-700">전체</button>
-          <button data-filter="me" class="filter-btn px-3 py-1 rounded-md text-slate-600">@me</button>
-          <button data-filter="unassigned" class="filter-btn px-3 py-1 rounded-md text-slate-600">미할당</button>
+          <button data-filter="" class="filter-btn px-3 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition-colors">전체</button>
+          <button data-filter="me" class="filter-btn px-3 py-1 rounded-lg text-slate-600 dark:text-slate-400 transition-colors">@me</button>
+          <button data-filter="unassigned" class="filter-btn px-3 py-1 rounded-lg text-slate-600 dark:text-slate-400 transition-colors">미할당</button>
         </div>
-        <span class="ml-auto text-slate-500 hidden md:inline">정렬: 최근 생성순 ▼</span>
+        <span class="ml-auto text-slate-500 dark:text-slate-400 hidden md:inline">정렬: 최근 생성순 ▼</span>
       </div>
 
       <!-- Desktop 3-column board -->
@@ -71,85 +91,86 @@
 
       <!-- Mobile single-column swipeable board -->
       <div id="board-mobile" class="flex md:hidden flex-col flex-1 overflow-hidden">
-        <div class="flex justify-center gap-2 py-2 text-xs text-slate-500" id="mobile-column-indicator"></div>
+        <div class="flex justify-center gap-2 py-2 text-xs text-slate-500 dark:text-slate-400" id="mobile-column-indicator"></div>
         <div id="mobile-column-content" class="flex-1 overflow-y-auto px-4 pb-20"></div>
-        <button id="fab-add-task" class="md:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full bg-indigo-600 text-white text-2xl shadow-lg">+</button>
+        <button id="fab-add-task" class="md:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full bg-indigo-600 dark:bg-indigo-500 text-white text-2xl shadow-lg hover:bg-indigo-700 dark:hover:bg-indigo-400 transition-colors">+</button>
       </div>
     </section>
 
     <!-- Chat view -->
     <section id="chat-view" class="hidden flex-1 flex-col overflow-hidden">
-      <div class="px-4 py-3 border-b bg-white text-sm flex items-center justify-between">
-        <span class="font-medium text-slate-700">채팅</span>
-        <span id="chat-status" class="text-slate-500">● 5초마다 새로고침</span>
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm flex items-center justify-between transition-colors duration-200">
+        <span class="font-medium text-slate-700 dark:text-slate-300">채팅</span>
+        <span id="chat-status" class="text-slate-500 dark:text-slate-400">● 5초마다 새로고침</span>
       </div>
       <div id="chat-messages" class="flex-1 overflow-y-auto px-4 py-3 space-y-3"></div>
-      <div class="border-t bg-white p-3">
+      <div class="border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 transition-colors duration-200">
         <div class="flex gap-2 items-end">
           <textarea id="chat-input" maxlength="1000" rows="1" placeholder="메시지 입력 (1000자 이내)…"
-                    class="flex-1 border border-slate-300 rounded-md px-3 py-2 text-sm resize-none"></textarea>
-          <button id="chat-send-btn" class="bg-indigo-600 text-white rounded-md px-4 py-2 text-sm">전송</button>
+                    class="flex-1 border border-slate-300 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm resize-none transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:focus:ring-indigo-500"></textarea>
+          <button id="chat-send-btn" class="bg-indigo-600 dark:bg-indigo-500 text-white rounded-lg px-4 py-2 text-sm hover:bg-indigo-700 dark:hover:bg-indigo-400 transition-colors">전송</button>
         </div>
-        <p id="chat-char-count" class="text-xs text-slate-400 mt-1">0 / 1000</p>
+        <p id="chat-char-count" class="text-xs text-slate-400 dark:text-slate-500 mt-1">0 / 1000</p>
       </div>
     </section>
 
     <!-- Members view -->
     <section id="members-view" class="hidden flex-1 flex-col overflow-y-auto p-4">
-      <h2 class="font-semibold text-slate-700 mb-3">팀 멤버</h2>
+      <h2 class="font-semibold text-slate-700 dark:text-slate-300 mb-3">팀 멤버</h2>
       <ul id="members-list" class="space-y-2"></ul>
     </section>
   </main>
 
   <!-- Task detail modal -->
   <div id="task-modal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-30">
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-md p-6">
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg dark:ring-1 dark:ring-white/10 w-full max-w-md p-6 transition-colors duration-200">
       <div class="flex justify-between items-start mb-4">
-        <h3 id="modal-task-title" class="font-semibold text-slate-800"></h3>
-        <button id="modal-close-btn" class="text-slate-400 hover:text-slate-600">✕</button>
+        <h3 id="modal-task-title" class="font-semibold text-slate-800 dark:text-slate-100"></h3>
+        <button id="modal-close-btn" class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition-colors">✕</button>
       </div>
 
-      <label class="block text-sm text-slate-600 mb-1">제목</label>
-      <input id="modal-title-input" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm mb-3" />
+      <label class="block text-sm text-slate-600 dark:text-slate-400 mb-1">제목</label>
+      <input id="modal-title-input" class="w-full border border-slate-300 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm mb-3 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:focus:ring-indigo-500" />
 
-      <label class="block text-sm text-slate-600 mb-1">상태</label>
+      <label class="block text-sm text-slate-600 dark:text-slate-400 mb-1">상태</label>
       <div class="flex gap-2 mb-3" id="modal-status-buttons"></div>
 
-      <label class="block text-sm text-slate-600 mb-1">담당자</label>
-      <select id="modal-assignee-select" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm mb-4"></select>
+      <label class="block text-sm text-slate-600 dark:text-slate-400 mb-1">담당자</label>
+      <select id="modal-assignee-select" class="w-full border border-slate-300 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm mb-4 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:focus:ring-indigo-500"></select>
 
       <div class="flex justify-between items-center">
-        <button id="modal-delete-btn" class="text-red-600 text-sm hidden">🗑 삭제</button>
-        <button id="modal-save-btn" class="ml-auto bg-indigo-600 text-white rounded-md px-4 py-2 text-sm">저장</button>
+        <button id="modal-delete-btn" class="text-red-600 dark:text-red-400 text-sm hidden">🗑 삭제</button>
+        <button id="modal-save-btn" class="ml-auto bg-indigo-600 dark:bg-indigo-500 text-white rounded-lg px-4 py-2 text-sm hover:bg-indigo-700 dark:hover:bg-indigo-400 transition-colors">저장</button>
       </div>
     </div>
   </div>
 
   <!-- Delete confirmation dialog -->
   <div id="delete-confirm-modal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-40">
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-sm p-6 text-center">
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg dark:ring-1 dark:ring-white/10 w-full max-w-sm p-6 text-center transition-colors duration-200">
       <div class="text-3xl mb-2">⚠</div>
-      <p class="font-medium text-slate-800 mb-1">이 카드를 삭제하시겠습니까?</p>
-      <p id="delete-confirm-text" class="text-sm text-slate-500 mb-4"></p>
+      <p class="font-medium text-slate-800 dark:text-slate-100 mb-1">이 카드를 삭제하시겠습니까?</p>
+      <p id="delete-confirm-text" class="text-sm text-slate-500 dark:text-slate-400 mb-4"></p>
       <div class="flex gap-3">
-        <button id="delete-cancel-btn" class="flex-1 border border-slate-300 rounded-md py-2 text-sm">취소</button>
-        <button id="delete-confirm-btn" class="flex-1 bg-red-600 text-white rounded-md py-2 text-sm">삭제</button>
+        <button id="delete-cancel-btn" class="flex-1 border border-slate-300 dark:border-slate-600 dark:text-slate-200 rounded-lg py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">취소</button>
+        <button id="delete-confirm-btn" class="flex-1 bg-red-600 dark:bg-red-500 text-white rounded-lg py-2 text-sm hover:bg-red-700 dark:hover:bg-red-400 transition-colors">삭제</button>
       </div>
     </div>
   </div>
 
   <!-- Mobile status-change menu (long-press) -->
   <div id="mobile-status-menu" class="hidden fixed inset-0 bg-black/40 flex items-end z-30">
-    <div class="bg-white rounded-t-xl w-full p-4">
-      <p id="mobile-status-menu-title" class="font-medium text-slate-800 mb-3"></p>
-      <button data-status="TODO" class="mobile-status-option w-full text-left px-3 py-2 rounded-md hover:bg-slate-50">TODO로 이동</button>
-      <button data-status="DOING" class="mobile-status-option w-full text-left px-3 py-2 rounded-md hover:bg-slate-50">DOING으로 이동</button>
-      <button data-status="DONE" class="mobile-status-option w-full text-left px-3 py-2 rounded-md hover:bg-slate-50">DONE으로 이동</button>
-      <button id="mobile-status-menu-cancel" class="w-full text-left px-3 py-2 rounded-md text-slate-500 mt-2">취소</button>
+    <div class="bg-white dark:bg-slate-800 rounded-t-xl w-full p-4 transition-colors duration-200">
+      <p id="mobile-status-menu-title" class="font-medium text-slate-800 dark:text-slate-100 mb-3"></p>
+      <button data-status="TODO" class="mobile-status-option w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">TODO로 이동</button>
+      <button data-status="DOING" class="mobile-status-option w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">DOING으로 이동</button>
+      <button data-status="DONE" class="mobile-status-option w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">DONE으로 이동</button>
+      <button id="mobile-status-menu-cancel" class="w-full text-left px-3 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 mt-2 transition-colors">취소</button>
     </div>
   </div>
 
   <script src="/js/api.js"></script>
+  <script src="/js/theme.js"></script>
   <script src="/js/nav.js"></script>
   <script src="/js/kanban.js"></script>
   <script src="/js/chat.js"></script>
