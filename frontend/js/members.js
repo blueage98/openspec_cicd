@@ -1,0 +1,24 @@
+async function loadMembers() {
+  state.members = await api(`/teams/${state.team.id}/members`);
+  renderMembers();
+}
+
+function renderMembers() {
+  const list = document.getElementById("members-list");
+  list.innerHTML = "";
+  state.members.forEach((m) => {
+    const li = document.createElement("li");
+    li.className = "flex items-center justify-between bg-white border border-slate-200 rounded-md px-4 py-2";
+
+    const left = document.createElement("span");
+    left.textContent = `${m.email.split("@")[0][0].toUpperCase()}  ${m.email}${m.id === state.user.id ? " (나)" : ""}`;
+
+    const right = document.createElement("span");
+    right.className = "text-xs " + (m.role === "owner" ? "text-amber-600" : "text-slate-400");
+    right.textContent = m.role === "owner" ? "★ owner" : "member";
+
+    li.appendChild(left);
+    li.appendChild(right);
+    list.appendChild(li);
+  });
+}
